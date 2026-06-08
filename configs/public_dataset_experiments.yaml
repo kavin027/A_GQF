@@ -1,0 +1,112 @@
+project:
+  title: "Multi-Robot Active Exploration for Globally Consistent Semantic and Photorealistic 3D Gaussian Digital Twins"
+  root: "D:/CNU/research/PG2026"
+
+paths:
+  data_root: "D:/CNU/research/PG2026/data"
+  third_party_root: "D:/CNU/research/PG2026/third_party"
+  output_root: "D:/CNU/research/PG2026/outputs"
+
+datasets:
+  replica_multiagent:
+    type: "multi_agent_rgbd"
+    priority: 1
+    access: "https://huggingface.co/datasets/voviktyl/ReplicaMultiagent"
+    local_path: "D:/CNU/research/PG2026/data/ReplicaMultiagent"
+    experiments:
+      - "fixed_trajectory_fusion"
+      - "communication_limited_fusion"
+      - "semantic_digital_twin"
+  aria_multiagent:
+    type: "multi_agent_egocentric"
+    priority: 2
+    access: "https://huggingface.co/datasets/voviktyl/AriaMultiagent"
+    local_path: "D:/CNU/research/PG2026/data/AriaMultiagent"
+    experiments:
+      - "fixed_trajectory_fusion"
+      - "communication_limited_fusion"
+  mac_ego3d_multi_agent_replica:
+    type: "multi_agent_rgbd"
+    priority: 2
+    access: "https://github.com/Xiaohao-Xu/MAC-Ego3D"
+    local_path: "D:/CNU/research/PG2026/data/MAC-Ego3D"
+    experiments:
+      - "fixed_trajectory_fusion"
+  replica_active:
+    type: "habitat_active_mapping"
+    priority: 1
+    access: "https://github.com/oppo-us-research/ActiveGAMER"
+    local_path: "D:/CNU/research/PG2026/data/Replica"
+    experiments:
+      - "active_exploration"
+      - "semantic_digital_twin"
+  mp3d_active:
+    type: "habitat_active_mapping"
+    priority: 3
+    access: "https://niessner.github.io/Matterport/"
+    local_path: "D:/CNU/research/PG2026/data/MP3D"
+    experiments:
+      - "active_exploration"
+  ins:
+    type: "real_multi_robot_multisensor"
+    priority: 2
+    access: "https://ins-dataset.github.io/ins/"
+    local_path: "D:/CNU/research/PG2026/data/INS"
+    experiments:
+      - "real_world_validation"
+
+baselines:
+  magic_slam:
+    repo: "https://github.com/VladimirYugay/MAGiC-SLAM"
+    local_path: "D:/CNU/research/PG2026/third_party/MAGiC-SLAM"
+    datasets:
+      - "replica_multiagent"
+      - "aria_multiagent"
+  mac_ego3d:
+    repo: "https://github.com/Xiaohao-Xu/MAC-Ego3D"
+    local_path: "D:/CNU/research/PG2026/third_party/MAC-Ego3D"
+    datasets:
+      - "mac_ego3d_multi_agent_replica"
+      - "replica_multiagent"
+  activegamer:
+    repo: "https://github.com/oppo-us-research/ActiveGAMER"
+    local_path: "D:/CNU/research/PG2026/third_party/ActiveGAMER"
+    datasets:
+      - "replica_active"
+      - "mp3d_active"
+  frontier:
+    repo: null
+    local_path: null
+    datasets:
+      - "replica_active"
+
+experiments:
+  fixed_trajectory_fusion:
+    metrics:
+      rendering: ["PSNR", "SSIM", "LPIPS"]
+      geometry: ["ChamferDistance", "FScore", "Completeness"]
+      tracking: ["ATE", "RPE", "RelativePoseError"]
+      consistency: ["DuplicateGaussianRatio", "OverlapAlignmentError"]
+      efficiency: ["MappingFPS", "FusionLatency"]
+  active_exploration:
+    metrics:
+      exploration: ["CoverageVsTime", "CoverageVsPathLength", "TimeTo80Coverage", "QualityAUC"]
+      rendering: ["PSNR", "SSIM", "LPIPS"]
+      geometry: ["ChamferDistance", "FScore"]
+      safety: ["CollisionCount", "PlannerFailureCount"]
+  semantic_digital_twin:
+    metrics:
+      semantic: ["mIoU", "ObjectLocalizationAccuracy", "TextQueryTop1", "TextQueryTop5"]
+      consistency: ["CrossAgentSemanticConsistency"]
+  communication_limited_fusion:
+    budgets_percent: [100, 50, 25, 10, 5, 1]
+    packet_strategies:
+      - "full_gaussian_map"
+      - "keyframes"
+      - "random_gaussians"
+      - "overlap_gaussians"
+      - "uncertainty_semantic_alignment_value"
+    metrics:
+      communication: ["MBps", "TransmittedGaussianCount", "Latency"]
+      quality: ["PSNRDrop", "LPIPSDrop", "ChamferDrop", "AlignmentSuccessRate"]
+

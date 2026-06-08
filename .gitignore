@@ -1,0 +1,43 @@
+# Large or locally regenerated data.
+data/
+outputs/
+results/
+repro_artifacts/
+third_party/
+
+# Archives, checkpoints, and trained model state.
+*.zip
+*.tar
+*.tar.gz
+*.pt
+*.pth
+*.ckpt
+
+# Python caches and local environments.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# LaTeX or PDF preview byproducts, if users generate figures locally.
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.xdv
+*preview*.png
+
+# OS/editor noise.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
